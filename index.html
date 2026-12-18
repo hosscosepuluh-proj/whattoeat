@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f7f3ef">
+<title>Little Date — What Should We Eat?</title>
+<style>
+:root{
+  --bg:#f7f3ef;--paper:#fffdfa;--ink:#302d2b;--muted:#89817b;
+  --rose:#c9828e;--rose-dark:#a85f70;--rose-soft:#f5e5e7;
+  --sage:#879887;--line:#eee7e1;--shadow:0 18px 55px rgba(66,48,42,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:
+ radial-gradient(circle at 8% 5%,rgba(201,130,142,.12),transparent 27rem),
+ radial-gradient(circle at 94% 85%,rgba(135,152,135,.12),transparent 28rem),var(--bg);
+ color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{width:min(100% - 32px,960px);margin:0 auto;padding:28px 0 46px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.04em}
+.brand-mark{width:36px;height:36px;border-radius:13px;background:var(--rose-soft);display:grid;place-items:center;color:var(--rose-dark);font-size:18px}
+.top-note{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.hero{text-align:center;margin:18px auto 28px;max-width:620px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;border:1px solid #ead8d8;background:rgba(255,253,250,.7);padding:7px 12px;border-radius:99px;color:var(--rose-dark);font-size:12px;font-weight:650}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(39px,7vw,62px);font-weight:500;letter-spacing:-.055em;line-height:1.03;margin:17px 0 12px}
+h1 em{font-weight:500;color:var(--rose-dark)}
+.hero p{color:var(--muted);line-height:1.65;margin:0;font-size:15px}
+.layout{display:grid;grid-template-columns:1.08fr .92fr;gap:18px;align-items:start}
+.card{background:rgba(255,253,250,.91);border:1px solid rgba(231,221,214,.9);border-radius:24px;box-shadow:var(--shadow);padding:24px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.card h2{font-size:16px;letter-spacing:-.02em;margin:0}
+.counter{font-size:12px;font-weight:700;color:var(--rose-dark);background:var(--rose-soft);padding:7px 10px;border-radius:99px;white-space:nowrap}
+.helper{font-size:13px;color:var(--muted);line-height:1.5;margin:-7px 0 17px}
+.account-picker{display:flex;gap:9px;margin:0 0 9px}
+.account-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:13px;padding:8px 13px;color:var(--muted);font-size:13px;font-weight:700;transition:.2s}
+.account-btn.active{border-color:#d9a4ad;background:#fbf0f1;color:var(--rose-dark);box-shadow:0 0 0 3px rgba(201,130,142,.09)}
+.avatar{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-size:12px}
+.avatar.sari{background:#f4dfe3;color:#a85f70}.avatar.hafiz{background:#e3eae1;color:#667c68}
+.active-note{font-size:11px;color:var(--muted);margin:0 0 12px}
+.food-meta{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.owner-tag{font-size:10px;color:#8c817b;background:#f6f1ec;padding:4px 7px;border-radius:99px;white-space:nowrap}
+.add-row{display:flex;gap:9px;margin-bottom:14px}
+input{width:100%;min-width:0;border:1px solid var(--line);background:#fff;border-radius:13px;padding:13px 14px;outline:none;color:var(--ink);transition:.2s}
+input:focus{border-color:#d49aa4;box-shadow:0 0 0 3px rgba(201,130,142,.13)}
+.btn{border:0;border-radius:13px;padding:12px 16px;font-weight:700;transition:transform .18s,filter .18s}
+.btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--rose-dark);color:white;box-shadow:0 8px 18px rgba(168,95,112,.2)}
+.btn-soft{background:var(--rose-soft);color:var(--rose-dark)}
+.btn-plain{background:transparent;color:var(--muted);padding:8px 10px;font-size:12px}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.food-list{display:flex;flex-direction:column;gap:8px;min-height:180px}
+.food-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f0eae5;border-radius:13px;padding:9px 10px 9px 12px;animation:pop .22s ease-out}
+.food-num{width:25px;height:25px;display:grid;place-items:center;background:#f7f2ed;border-radius:8px;color:#93877f;font-size:11px;font-weight:700;flex:none}
+.food-name{flex:1;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.remove{border:0;background:transparent;color:#b9aaa3;border-radius:8px;width:30px;height:30px;font-size:18px}
+.remove:hover{background:#fbefef;color:var(--rose-dark)}
+.empty{border:1px dashed #e7ddd5;border-radius:14px;padding:25px 12px;text-align:center;color:#a69a92;font-size:13px;line-height:1.6}
+.list-footer{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:10px}
+.small-note{font-size:11px;color:#a1968e}
+.right-card{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;height:auto;min-height:500px;overflow:visible;position:relative;align-self:start}
+.right-card:before,.right-card:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #f1e5e1;border-radius:50%;pointer-events:none}
+.right-card:before{top:-115px;right:-75px}.right-card:after{bottom:-125px;left:-80px}
+.result-label{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);font-weight:700;margin-top:4px}
+.wheel-wrap{position:relative;width:min(245px,70vw);aspect-ratio:1;margin:22px auto 15px;display:grid;place-items:center}
+.wheel{width:100%;height:100%;border-radius:50%;background:conic-gradient(#f1dadd 0deg 45deg,#f8eee8 45deg 90deg,#e4ebe2 90deg 135deg,#f7e9df 135deg 180deg,#eadfe8 180deg 225deg,#f7eee3 225deg 270deg,#e7e9df 270deg 315deg,#f3e2e4 315deg 360deg);border:8px solid #fff;box-shadow:0 12px 30px rgba(75,53,47,.12);position:relative;transition:transform 5s cubic-bezier(.12,.78,.12,1);overflow:hidden}
+.wheel:after{content:"";position:absolute;inset:15%;border:1px solid rgba(255,255,255,.85);border-radius:50%;pointer-events:none}
+.wheel-label{position:absolute;left:50%;top:50%;z-index:1;transform:translate(-50%,-50%);width:76px;text-align:center;font-size:10px;line-height:1.15;font-weight:750;color:#65565a;text-shadow:0 1px 0 rgba(255,255,255,.8);overflow-wrap:anywhere;pointer-events:none}
+.wheel-label span{display:inline-block;max-width:100%;background:rgba(255,253,250,.68);padding:3px 5px;border-radius:7px}
+.wheel-center{position:absolute;width:68px;height:68px;border-radius:50%;background:var(--paper);border:5px solid white;box-shadow:0 4px 15px rgba(70,50,40,.12);display:grid;place-items:center;font-size:25px;z-index:2}
+.pointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:23px solid var(--rose-dark);filter:drop-shadow(0 2px 2px rgba(0,0,0,.1))}
+.wheel-caption{font-family:Georgia,serif;font-size:22px;margin:0 0 6px}
+.sub-caption{font-size:12px;color:var(--muted);margin:0 0 18px}
+.spin-btn{width:100%;max-width:280px;padding:15px 20px;font-size:14px;letter-spacing:.02em}
+.result-box{width:100%;max-width:300px;background:#faf4f1;border:1px solid #f0e2dd;border-radius:16px;padding:13px;margin-top:14px;display:none;animation:pop .3s ease-out}
+.result-box.show{display:block}
+.result-title{font-family:Georgia,serif;font-size:26px;color:var(--rose-dark);margin:5px 0}
+.result-actions{display:flex;gap:8px;margin-top:12px}
+.result-actions button{flex:1;font-size:12px;padding:10px 8px}
+.bottom-tip{text-align:center;color:#a1968e;font-size:11px;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#302d2b;color:#fff;padding:11px 16px;border-radius:99px;font-size:12px;transition:.25s;pointer-events:none;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-15px;width:8px;height:12px;border-radius:3px;z-index:20;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.1}}
+@keyframes pop{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:720px){.shell{width:min(100% - 22px,520px);padding-top:18px}.topbar{margin-bottom:24px}.top-note{font-size:10px}.hero{margin:10px auto 22px}.layout{grid-template-columns:1fr}.card{padding:19px;border-radius:20px}.right-card{height:auto;min-height:0;overflow:visible;justify-content:flex-start;gap:22px}.food-list{min-height:100px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <nav class="topbar">
+  </nav>
+  <header class="hero">
+    <h1>So, what should<br>we <em>eat together?</em></h1>
+    <p>Masukkan makanan incaran kalian, lalu biarkan keberuntungan yang memilih.<br>Simple, fun, no more “terserah”.</p>
+  </header>
+
+  <section class="layout">
+    <div class="card">
+      <div class="card-head">
+        <h2>Our food wishlist</h2>
+        <span class="counter" id="counter">0 / 10</span>
+      </div>
+      <p class="helper">Pilih akun yang sedang menambahkan makanan. Wishlist kalian akan digabung untuk roulette.</p>
+      <div class="account-picker" aria-label="Pilih akun">
+        <button class="account-btn active" id="sariBtn" type="button" aria-pressed="true"><span class="avatar sari">S</span><span>Sari</span></button>
+        <button class="account-btn" id="hafizBtn" type="button" aria-pressed="false"><span class="avatar hafiz">H</span><span>Hafiz</span></button>
+      </div>
+      <div class="active-note" id="activeNote">Sedang menambahkan sebagai <strong>Sari</strong> ♡</div>
+      <form class="add-row" id="addForm">
+        <input id="foodInput" maxlength="36" placeholder="Contoh: Chicken katsu..." autocomplete="off" aria-label="Nama makanan">
+        <button class="btn btn-primary" id="addBtn" type="submit">Add +</button>
+      </form>
+      <div class="food-list" id="foodList" aria-live="polite">
+        <div class="empty">Belum ada pilihan.<br>Mulai isi wishlist makanan kalian ✿</div>
+      </div>
+      <div class="list-footer">
+        <span class="small-note" id="listHint">Minimal 5, maksimal 10 pilihan</span>
+        <button class="btn btn-plain" id="clearBtn" type="button">Reset list</button>
+      </div>
+    </div>
+
+    <div class="card right-card">
+      <div class="result-label">the lucky food picker</div>
+      <div>
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheel"></div>
+          <div class="wheel-center">♡</div>
+        </div>
+        <p class="wheel-caption" id="wheelCaption">Ready when you are</p>
+        <p class="sub-caption" id="subCaption">Isi wishlist dulu, lalu putar pilihannya.</p>
+        <p class="small-note" id="spinCount" style="margin:0">Kesempatan spin: 3 kali</p>
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+        <button class="btn btn-primary spin-btn" id="spinBtn" type="button" disabled>✧ PICK OUR FOOD</button>
+        <div class="result-box" id="resultBox" aria-live="polite">
+          <div class="result-label">tonight's choice</div>
+          <div class="result-title" id="resultName">—</div>
+          <div style="font-size:11px;color:#8d817b">Okay, this is the one. Enjoy your meal! ♡</div>
+          <div class="result-actions">
+            <button class="btn btn-soft" id="againBtn" type="button">Pick again</button>
+            <button class="btn btn-primary" id="lockBtn" type="button">Let's eat ♥</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p class="bottom-tip">A little less deciding, a little more enjoying each other. ♡</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const foods=[];
+const foodOwners=[];
+let activeAccount='Sari';
+const $=id=>document.getElementById(id);
+const input=$('foodInput'), list=$('foodList'), counter=$('counter'), addBtn=$('addBtn'), spinBtn=$('spinBtn');
+let spinning=false, currentPick='', spinsUsed=0, maxSpins=3;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2100)}
+function renderWheelLabels(){
+  const wheel=$('wheel');
+  wheel.querySelectorAll('.wheel-label').forEach(el=>el.remove());
+  const n=foods.length;
+  const palette=['#f1dadd','#e4ebe2','#f7e9df','#eadfe8','#f8eee8','#e7e9df','#f3e2e4','#f7eee3','#e8e1ed','#f1e8df'];
+  if(!n){
+    wheel.style.background='conic-gradient(#f1dadd 0deg 45deg,#f8eee8 45deg 90deg,#e4ebe2 90deg 135deg,#f7e9df 135deg 180deg,#eadfe8 180deg 225deg,#f7eee3 225deg 270deg,#e7e9df 270deg 315deg,#f3e2e4 315deg 360deg)';
+    return;
+  }
+  const step=360/n;
+  const stops=foods.map((_,i)=>`${palette[i%palette.length]} ${i*step}deg ${(i+1)*step}deg`).join(',');
+  wheel.style.background=`conic-gradient(${stops})`;
+  const radius=n>7?76:n>5?82:87;
+  foods.forEach((food,i)=>{
+    const angle=(i+.5)*step;
+    const rad=angle*Math.PI/180;
+    const label=document.createElement('div');
+    label.className='wheel-label';
+    label.style.left=`${50+Math.sin(rad)*(radius/245*100)}%`;
+    label.style.top=`${50-Math.cos(rad)*(radius/245*100)}%`;
+    label.style.fontSize=n>8?'8px':n>6?'9px':'10px';
+    label.dataset.angle=angle;
+    const span=document.createElement('span');
+    span.textContent=food;
+    label.append(span);
+    wheel.append(label);
+  });
+}
+function render(){
+  counter.textContent=`${foods.length} / 10`;
+  list.innerHTML='';
+  if(!foods.length){list.innerHTML='<div class="empty">Belum ada pilihan.<br>Mulai isi wishlist makanan kalian ✿</div>'}
+  foods.forEach((food,i)=>{
+    const row=document.createElement('div');row.className='food-item';
+    const num=document.createElement('span');num.className='food-num';num.textContent=String(i+1).padStart(2,'0');
+    const name=document.createElement('span');name.className='food-name';name.textContent=food;
+    const del=document.createElement('button');del.className='remove';del.type='button';del.setAttribute('aria-label','Hapus '+food);del.innerHTML='×';
+    del.addEventListener('click',()=>{if(spinning)return;foods.splice(i,1);render();hideResult();$('lockBtn').textContent='Let\'s eat ♥';$('lockBtn').disabled=false;$('againBtn').disabled=false});
+    row.append(num,name,del);list.append(row);
+  });
+  addBtn.disabled=foods.length>=10;
+  input.disabled=foods.length>=10;
+  spinBtn.disabled=foods.length<5||spinning||spinsUsed>=maxSpins;
+  $('spinCount').textContent=`Kesempatan spin tersisa: ${Math.max(0,maxSpins-spinsUsed)} dari ${maxSpins}`;
+  $('listHint').textContent=foods.length<5?`Tambah ${5-foods.length} lagi untuk mulai mengacak`:foods.length===10?'Wishlist penuh — siap diacak!':'Sudah cukup! Bisa tambah sampai 10 pilihan.';
+  renderWheelLabels();
+}
+function hideResult(){spinsUsed=0; $('spinCount').textContent=`Kesempatan spin tersisa: ${maxSpins} dari ${maxSpins}`; spinBtn.disabled=foods.length<5||spinning; $('wheel').style.transition='transform .35s ease';$('wheel').style.transform='rotate(0deg)';$('wheel').querySelectorAll('.wheel-label span').forEach(span=>span.style.transform='rotate(0deg)');$('resultBox').classList.remove('show');$('wheelCaption').textContent='Ready when you are';$('subCaption').textContent='Isi wishlist dulu, lalu putar pilihannya.';currentPick=''}
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const value=input.value.trim();
+  if(!value)return;
+  if(foods.length>=10){toast('Maksimal 10 makanan ya!');return}
+  if(foods.some(f=>f.toLocaleLowerCase()===value.toLocaleLowerCase())){toast('Makanan itu sudah ada di daftar.');return}
+  foods.push(value);foodOwners.push(activeAccount);input.value='';render();hideResult();$('lockBtn').textContent='Let\'s eat ♥';$('lockBtn').disabled=false;$('againBtn').disabled=false;input.focus();
+});
+$('clearBtn').addEventListener('click',()=>{if(spinning)return;foods.length=0;foodOwners.length=0;render();hideResult();$('lockBtn').textContent='Let\'s eat ♥';$('lockBtn').disabled=false;$('againBtn').disabled=false;input.focus()});
+function celebrate(){
+  const colors=['#c9828e','#d8b89d','#879887','#e9cbd0','#d8c9b9'];
+  for(let i=0;i<42;i++){const el=document.createElement('i');el.className='confetti';el.style.left=Math.random()*100+'vw';el.style.background=colors[i%colors.length];el.style.animationDelay=(Math.random()*.55)+'s';el.style.transform=`rotate(${Math.random()*180}deg)`;document.body.append(el);setTimeout(()=>el.remove(),3100)}
+}
+function pickAgain(){if(spinning||foods.length<5||spinsUsed>=maxSpins)return;spin()}
+function spin(){
+  if(spinning||foods.length<5)return;
+  if(spinsUsed>=maxSpins){toast('Kesempatan spin sudah habis. Reset list untuk mulai lagi!');return;}
+  spinsUsed++;
+  spinning=true;spinBtn.disabled=true;
+  $('spinCount').textContent=`Kesempatan spin tersisa: ${maxSpins-spinsUsed} dari ${maxSpins}`;$('againBtn').disabled=true;$('lockBtn').disabled=true;$('resultBox').classList.remove('show');
+  $('wheelCaption').textContent='Choosing your little surprise…';$('subCaption').textContent='No peeking! ♡';
+  const wheel=$('wheel');
+  const step=360/foods.length;
+  const selectedIndex=Math.floor(Math.random()*foods.length);
+  const selected=foods[selectedIndex];
+  // Align the centre of the selected slice with the fixed pointer at 12 o'clock.
+  const sliceCentre=(selectedIndex+.5)*step;
+  const targetOffset=(360-sliceCentre)%360;
+  const fullTurns=5+Math.floor(Math.random()*2);
+  const finalRotation=fullTurns*360+targetOffset;
+  wheel.querySelectorAll('.wheel-label span').forEach(span=>{span.style.transition='none';span.style.transform='rotate(0deg)'});
+  wheel.style.transition='transform 5s cubic-bezier(.12,.78,.12,1)';
+  wheel.style.transform=`rotate(${finalRotation}deg)`;
+  setTimeout(()=>{
+    currentPick=selected;
+    // Counter-rotate the lettering so it remains readable after the wheel stops.
+    wheel.querySelectorAll('.wheel-label span').forEach(span=>{
+      span.style.transform=`rotate(${-finalRotation}deg)`;
+    });
+    $('resultName').textContent=selected;
+    $('resultBox').classList.add('show');
+    $('wheelCaption').textContent='We have a winner!';
+    $('subCaption').textContent='The pointer picked this one. ♡';
+    spinning=false;spinBtn.disabled=spinsUsed>=maxSpins;$('againBtn').disabled=spinsUsed>=maxSpins;$('lockBtn').disabled=false;
+    if(spinsUsed>=maxSpins){$('subCaption').textContent='Kesempatan spin sudah habis. Reset list untuk bermain lagi.';}
+    celebrate();
+  },5100);
+}
+spinBtn.addEventListener('click',spin);
+$('againBtn').addEventListener('click',pickAgain);
+$('lockBtn').addEventListener('click',()=>{if(!currentPick)return;toast(`Deal! Let's eat ${currentPick} ♡`);$('wheelCaption').textContent='Food choice locked ♥';$('subCaption').textContent='No more “terserah”. Have the sweetest time!';$('lockBtn').textContent='Plan locked ✓';$('lockBtn').disabled=true});
+function setActiveAccount(account){
+  if(spinning)return;
+  activeAccount=account;
+  $('sariBtn').classList.toggle('active',account==='Sari');
+  $('hafizBtn').classList.toggle('active',account==='Hafiz');
+  $('sariBtn').setAttribute('aria-pressed',String(account==='Sari'));
+  $('hafizBtn').setAttribute('aria-pressed',String(account==='Hafiz'));
+  $('activeNote').innerHTML=`Sedang menambahkan sebagai <strong>${account}</strong> ♡`;
+  input.placeholder=account==='Sari'?'Sari mau makan apa?':'Hafiz mau makan apa?';
+  input.focus();
+}
+$('sariBtn').addEventListener('click',()=>setActiveAccount('Sari'));
+$('hafizBtn').addEventListener('click',()=>setActiveAccount('Hafiz'));
+render();
+</script>
+</body>
+</html>
